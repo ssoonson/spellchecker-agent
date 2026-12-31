@@ -69,8 +69,8 @@
   .avatar{width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-size:19px;
     background:linear-gradient(140deg,var(--mint),#5ad9c4)}
   .chat-top b{display:block; font-size:15px; letter-spacing:-.02em}
-  .chat-top small{color:var(--mint); font-size:12.5px; font-weight:700}
-  .chat-top .dot{width:7px; height:7px; border-radius:50%; background:var(--mint); display:inline-block; margin-right:5px}
+  .chat-top small{color:var(--ink-soft); font-size:12.5px; font-weight:700}
+  .chat-top small a{display:inline-block; padding:6px 2px; color:var(--brand)}
   #chat-frame{flex:1; width:100%; border:0; background:#fff}
 
   /* ── 학부모 안내 ── */
@@ -116,7 +116,7 @@
   <section class="card chat" id="chat">
     <div class="chat-top">
       <span class="avatar">🦉</span>
-      <div><b>맞춤법 선생님</b><small><span class="dot"></span>지금 대답할 수 있어요</small></div>
+      <div><b>맞춤법 선생님</b><small>창이 비어 있거나 안 열리면 <a href="practice.html">혼자 풀기</a>로 연습해요</small></div>
     </div>
     <iframe id="chat-frame" title="맞춤법 학습 채팅"></iframe>
   </section>

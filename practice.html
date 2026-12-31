@@ -1,8 +1,179 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>바른말 탐험대 · 먼저 풀어 보기</title><style>body{margin:auto;padding:5vh 20px;max-width:660px;background:#eef3fa;color:#192e47;font:17px/1.7 system-ui;word-break:keep-all}span{display:block;color:#176650}button,summary{cursor:pointer}a{display:inline-block;background:#174784;color:white;padding:10px 18px;border-radius:14px;text-decoration:none}summary{font-weight:700}</style><main><small>바른말 탐험대 · 2~5학년 국어</small><h1>어느 말이 맞을까요?</h1><details open class="wrap" style="margin:18px auto;padding:18px;background:white;border-radius:18px"><summary>AI가 연결되지 않을 때 · 혼자 풀기</summary>
-<p>AI도 틀릴 수 있어요. 헷갈리면 국어사전이나 선생님과 확인하세요.</p><div id="solo"></div></details>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바른말 탐험대 · 혼자 풀기</title>
+<style>
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0 auto;padding:clamp(16px,4vh,44px) 20px 40px;max-width:720px;background:#eef3fa;color:#192e47;font:18px/1.7 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+  h1{font-size:clamp(26px,5vw,36px);line-height:1.3;margin:4px 0 10px}
+  h2{font-size:22px;margin:0 0 6px}
+  p{margin:0 0 12px}
+  .card{background:#fff;border:1px solid #d3deec;border-radius:18px;padding:clamp(18px,4vw,30px);margin:18px 0}
+  button,.link{font:inherit;font-weight:700;min-height:54px;padding:10px 22px;border-radius:14px;border:2px solid #6e88aa;background:#fff;color:#17355a;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  button:focus-visible,.link:focus-visible{outline:3px solid #f0a63c;outline-offset:2px}
+  .main{background:#174784;border-color:#174784;color:#fff}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .top{display:flex;justify-content:space-between;gap:10px;font-size:16px;color:#4a617d}
+  .bar{height:10px;border-radius:9px;background:#dfe8f3;margin:8px 0 22px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#1d8a6b;transition:width .25s}
+  .q{font-size:clamp(22px,4.6vw,30px);font-weight:700;line-height:1.6;margin:0 0 18px}
+  .q b{display:inline-block;min-width:3em;text-align:center;border-bottom:4px solid #f0a63c;color:#174784;line-height:1.3}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pick button{min-height:72px;font-size:24px}
+  .pick button:disabled{cursor:default;opacity:1}
+  .pick .no{background:#f3f4f6;color:#7a8494;border-color:#c9d0da;text-decoration:line-through}
+  .pick .yes{background:#e3f6ee;color:#0f5e47;border-color:#1d8a6b}
+  .say{border-radius:14px;padding:14px 18px;margin:18px 0 0;background:#fff5e2}
+  .say.ok{background:#e3f6ee}
+  .say strong{display:block}
+  #next{margin-top:16px;width:100%}
+  ul{padding-left:1.2em;margin:8px 0 18px}
+  li{margin:8px 0}
+  @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <p class="top"><span>바른말 탐험대</span><span>2~5학년 국어</span></p>
+  <h1>어느 말이 맞을까요?</h1>
+
+  <section class="card" id="home">
+    <h2>몇 학년 문제를 풀까요?</h2>
+    <p>한 번에 10문제예요. 틀리면 힌트를 보고 다시 고르고, 뒤에 한 문제가 더 나와요.</p>
+    <div class="row"><button class="main" data-level="low">2~3학년</button><button class="main" data-level="high">4~5학년</button></div>
+  </section>
+
+  <section class="card" id="play" hidden>
+    <p class="top"><span id="count"></span><span id="score"></span></p>
+    <div class="bar"><i id="bar"></i></div>
+    <p class="q" id="q" tabindex="-1"></p>
+    <div class="pick" id="pick"></div>
+    <div role="status" id="say"></div>
+    <button class="main" id="next" hidden>다음 문제</button>
+  </section>
+
+  <section class="card" id="end" hidden>
+    <h2 id="endTitle" tabindex="-1"></h2>
+    <div id="review"></div>
+    <div class="row"><button class="main" id="again">10문제 더 풀기</button><button id="back">학년 다시 고르기</button></div>
+  </section>
+
+  <section class="card">
+    <h2>AI와 더 연습하려면</h2>
+    <p>AI 선생님은 다른 회사의 대화 서비스예요. 쓴 문장이 밖으로 전송될 수 있으니 이름·학교·연락처는 쓰지 마세요. AI도 틀릴 수 있어요. 헷갈리면 국어사전이나 선생님과 확인하세요.</p>
+    <a class="link" href="./">AI 선생님 열기</a>
+  </section>
+</main>
 <script>
-for(const [q,pair,answer,why] of [['내일 만나도 ○?',['되','돼'],'돼','되어로 바꿀 수 있어요.'],['비가 ○ 와요.',['안','않'],'안','오지 않는다는 뜻으로 동사 앞에 안을 써요.'],['내일 ○ 할래?',['뭐','머'],'뭐','무엇을 줄이면 뭐가 돼요.']]){
- const p=document.createElement('p');p.textContent=q+' ';const note=document.createElement('span');note.setAttribute('role','status');
- pair.forEach(v=>{const b=document.createElement('button');b.style.cssText='padding:10px 14px;margin:5px;border-radius:9px;border:1px solid #6e88aa;background:white;color:#17355a';b.textContent=v;b.onclick=()=>note.textContent=v===answer?'정답! '+why:'다시 생각해 봐요. '+why;p.append(b)});p.append(note);document.getElementById('solo').append(p)}
+// 문장 하나 = [빈칸(○)이 있는 문장, 맞는 말, 틀린 말]. 세 번째 뒤에 힌트와 풀이를 적으면 그 문장에만 쓴다. 고친 뒤에는 두 보기를 모두 넣어 읽어 답이 하나인지 확인한다.
+const RULES = {
+  low: [
+    { name: '안 / 않', hint: "'아니'와 '아니하'를 넣어 읽어 보세요. '아니'가 어울리면 '안', '아니하'가 어울리면 '않'이에요.", why: "'안'은 '아니', '않'은 '아니하'가 줄어든 말이에요.", items: [
+      ['비가 ○ 와요.', '안', '않'], ['숙제를 아직 하지 ○았어요.', '않', '안'], ['오늘은 별로 춥지 ○아요.', '않', '안'], ['동생은 아직 밥을 ○ 먹었어요.', '안', '않']] },
+    { name: '되 / 돼', hint: "빈칸에 '하'와 '해'를 넣어 보세요. '하'가 어울리면 '되', '해'가 어울리면 '돼'예요.", why: "'돼'는 '되어'가 줄어든 말이에요.", items: [
+      ['내일 만나도 ○?', '돼', '되'], ['나는 커서 의사가 ○고 싶어요.', '되', '돼'], ['복도에서 뛰면 안 ○요.', '돼', '되'], ['봄이 ○면 꽃이 피어요.', '되', '돼']] },
+    { name: '낫다 / 낳다', hint: '아픈 것이 좋아진 이야기인가요, 새끼나 알이 나온 이야기인가요?', why: "병이 좋아지면 '낫다(나았어요)', 새끼나 알을 몸 밖으로 내놓으면 '낳다(낳았어요)'예요.", items: [
+      ['감기가 다 ○.', '나았어요', '낳았어요'], ['고양이가 새끼를 ○.', '낳았어요', '나았어요'], ['닭이 알을 ○.', '낳았어요', '나았어요'], ['약을 먹고 배탈이 ○.', '나았어요', '낳았어요']] },
+    { name: '가르치다 / 가리키다', hint: '모르는 것을 알려 주는 이야기인가요, 손가락이나 바늘로 어느 쪽을 짚는 이야기인가요?', why: "모르는 것을 알려 주면 '가르치다', 방향이나 대상을 짚으면 '가리키다'예요.", items: [
+      ['선생님께서 수학을 ○.', '가르치셨어요', '가리키셨어요'], ['시곗바늘이 세 시를 ○.', '가리켜요', '가르쳐요'], ['손가락으로 하늘을 ○.', '가리켰어요', '가르쳤어요'], ['언니가 자전거 타는 법을 ○ 주었어요.', '가르쳐', '가리켜']] },
+    { name: '잊다 / 잃다', hint: '기억이 안 나는 이야기인가요, 물건이 없어지거나 길을 못 찾는 이야기인가요?', why: "기억하지 못하면 '잊다', 물건이 없어지거나 길을 못 찾게 되면 '잃다'예요.", items: [
+      ['놀이터에서 지갑을 ○.', '잃어버렸어요', '잊어버렸어요'], ['친구 생일을 깜빡 ○.', '잊었어요', '잃었어요'], ['시장에서 길을 ○.', '잃었어요', '잊었어요'], ['어제 외운 노랫말을 벌써 ○.', '잊었어요', '잃었어요']] },
+    { name: '다르다 / 틀리다', hint: '서로 같지 않다는 뜻인가요, 답이 맞지 않다는 뜻인가요?', why: "서로 같지 않으면 '다르다', 답이나 계산이 맞지 않으면 '틀리다'예요.", items: [
+      ['나와 동생은 성격이 ○.', '달라요', '틀려요'], ['받아쓰기에서 한 문제를 ○.', '틀렸어요', '달랐어요'], ['쌍둥이도 좋아하는 음식이 서로 ○.', '달라요', '틀려요'], ['3 더하기 4를 8이라고 써서 ○.', '틀렸어요', '달랐어요']] },
+  ],
+  high: [
+    { name: '든지 / 던지', hint: '여럿 가운데 무엇이든 고르는 이야기인가요, 지난 일을 떠올리는 이야기인가요?', why: "무엇을 골라도 괜찮으면 '-든지', 지난 일을 떠올리면 '-던지'예요.", items: [
+      ['무엇을 먹○ 꼭꼭 씹어 먹어요.', '든지', '던지'], ['어제는 얼마나 춥○ 손이 꽁꽁 얼었어요.', '던지', '든지'], ['가○ 말든지 네가 정해.', '든지', '던지'], ['얼마나 웃었○ 배가 아팠어요.', '던지', '든지']] },
+    { name: '로서 / 로써', hint: '자격이나 위치를 말하나요, 재료·도구·방법을 말하나요?', why: "자격이나 위치에는 '로서', 재료·도구·방법에는 '로써'를 써요.", items: [
+      ['반장으○ 책임을 다했어요.', '로서', '로써'], ['대화○ 다툼을 풀었어요.', '로써', '로서'], ['친구○ 너에게 하는 말이야.', '로서', '로써'], ['쌀로○ 떡을 만들어요.', '써', '서']] },
+    { name: '왠지 / 웬', hint: "'왜인지'로 바꿔 읽어 보세요. 바꿀 수 있을 때만 '왠'을 써요.", why: "'왠지'는 '왜인지'가 줄어든 말이에요. 나머지는 모두 '웬'을 써요.", items: [
+      ['오늘은 ○지 좋은 일이 생길 것 같아요.', '왠', '웬'], ['이게 ○ 떡이야!', '웬', '왠'], ['네가 ○일로 이렇게 일찍 왔니?', '웬', '왠'], ['그 노래를 들으면 ○지 눈물이 나요.', '왠', '웬']] },
+    { name: '맞히다 / 맞추다', hint: '정답이나 과녁에 딱 맞게 한 이야기인가요, 둘을 나란히 대어 보거나 짜 맞춘 이야기인가요?', why: "정답이나 과녁은 '맞히다', 서로 비교하거나 조각을 이어 붙이는 것은 '맞추다'예요.", items: [
+      ['퀴즈의 정답을 ○.', '맞혔어요', '맞췄어요'], ['퍼즐 조각을 모두 ○.', '맞췄어요', '맞혔어요'], ['화살로 과녁을 ○.', '맞혔어요', '맞췄어요'], ['시험이 끝나고 내 답과 친구 답을 서로 ○ 보았어요.', '맞춰', '맞혀']] },
+    { name: '부치다 / 붙이다', hint: '편지나 짐을 보내는 이야기인가요, 떨어지지 않게 하는 이야기인가요?', why: "편지나 짐을 보내면 '부치다', 떨어지지 않게 하면 '붙이다'예요.", items: [
+      ['우체국에서 편지를 ○.', '부쳤어요', '붙였어요'], ['봉투에 우표를 ○.', '붙였어요', '부쳤어요'], ['할머니께 택배를 ○.', '부쳤어요', '붙였어요'], ['게시판에 그림을 풀로 ○.', '붙였어요', '부쳤어요']] },
+    { name: '이따가 / 있다가', hint: "'조금 뒤에'라는 뜻인가요, 어떤 곳에 머물렀다는 뜻인가요?", why: "'조금 뒤에'라는 뜻이면 '이따가', 어떤 곳에 머물다가라는 뜻이면 '있다가'예요.", items: [
+      ['지금은 바쁘니까 ○ 전화할게.', '이따가', '있다가'], ['집에 ○ 심심해서 나왔어요.', '있다가', '이따가'], ['간식은 ○ 먹자.', '이따가', '있다가'], ['도서관에 ○ 학원에 갔어요.', '있다가', '이따가']] },
+    { name: '반드시 / 반듯이', hint: "'꼭'이라는 뜻인가요, '비뚤어지지 않고 바르게'라는 뜻인가요?", why: "'꼭'이라는 뜻이면 '반드시', '비뚤어지지 않고 바르게'라는 뜻이면 '반듯이'예요.", items: [
+      ['약속은 ○ 지켜야 해요.', '반드시', '반듯이'], ['아기가 ○ 누워 자고 있어요.', '반듯이', '반드시'], ['자기 전에 ○ 이를 닦아요.', '반드시', '반듯이'], ['책상 위에 책이 ○ 놓여 있어요.', '반듯이', '반드시']] },
+    { name: '자주 틀리는 낱말', items: [
+      ['오늘이 몇 월 ○이에요?', '며칠', '몇일', '소리 나는 대로 적는 낱말이에요.', "'몇일'이라는 낱말은 없어요. 언제나 '며칠'로 써요."],
+      ['제가 먼저 ○.', '할게요', '할께요', '소리는 세게 나지만 글자는 세지 않아요.', "소리는 [할께요]로 나도 '-ㄹ게요'로 써요."],
+      ['과자를 ○ 다 먹었어요.', '금세', '금새', "'금시에'가 줄어든 말이에요.", "'금시에'가 줄어서 '금세'가 되었어요."],
+      ['○에 할머니 댁에 갔어요.', '오랜만', '오랫만', "'오래간만'이 줄어든 말이에요.", "'오래간만'이 줄어서 '오랜만'이 되었어요."],
+      ['저녁을 먹고 ○를 도왔어요.', '설거지', '설겆이', '소리 나는 대로 적는 낱말이에요.', "'설겆다'라는 말은 이제 쓰지 않아서 '설거지'로 써요."],
+      ['연극에서 나무꾼 ○을 맡았어요.', '역할', '역활', "'할 일'의 '할'과 글자가 같아요.", "맡은 일은 '역할'이라고 써요. '역활'은 틀린 말이에요."],
+      ['방을 ○ 청소했어요.', '깨끗이', '깨끗히', "소리 내어 읽어 보세요. 끝이 '히'가 아니라 '이'로 소리 나요.", "[깨끄시]로 소리 나므로 '깨끗이'로 써요."],
+      ['왜 그랬는지 ○ 생각했어요.', '곰곰이', '곰곰히', "소리 내어 읽어 보세요. 끝이 '히'가 아니라 '이'로 소리 나요.", "[곰고미]로 소리 나므로 '곰곰이'로 써요."]] },
+  ],
+};
+
+const ROUND = 10, MORE = 5; // 한 번에 푸는 문제 수, 틀렸을 때 더 나오는 문제의 최대 수
+const $ = id => document.getElementById(id);
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const view = id => { for (const x of ['home', 'play', 'end']) $(x).hidden = x !== id; };
+let level, queue, rest, at, right, missed, extra, tries;
+
+function start(l) {
+  level = l; at = right = extra = 0; missed = new Map();
+  // 규칙마다 문장을 섞어 두고 한 문장씩 돌아가며 꺼낸다
+  rest = new Map(RULES[l].map(r => [r, mix(r.items)]));
+  queue = [];
+  while (queue.length < ROUND) for (const r of mix(RULES[l])) if (queue.length < ROUND && rest.get(r).length) queue.push({ r, item: rest.get(r).pop() });
+  view('play'); show();
+}
+function show() {
+  const { item, again } = queue[at], [text, good, bad] = item, [front, back] = text.split('○');
+  tries = 0;
+  $('count').textContent = `${at + 1} / ${queue.length}번째${again ? ' · 한 문제 더' : ''}`;
+  $('score').textContent = `한 번에 맞힌 문제 ${right}개`;
+  $('bar').style.width = at / queue.length * 100 + '%';
+  const blank = document.createElement('b'); blank.textContent = '?'; blank.setAttribute('aria-label', '빈칸');
+  $('q').replaceChildren(front, blank, back);
+  $('pick').replaceChildren(...mix([good, bad]).map(w => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.onclick = () => choose(b, w === good, blank, good); return b; }));
+  $('say').replaceChildren(); $('next').hidden = true;
+}
+function say(title, text, ok) {
+  const d = document.createElement('div'), s = document.createElement('strong');
+  d.className = 'say' + (ok ? ' ok' : ''); s.textContent = title; d.append(s, text); $('say').replaceChildren(d);
+}
+function choose(b, ok, blank, good) {
+  const { r, item, again } = queue[at];
+  b.disabled = true; b.className = ok ? 'yes' : 'no';
+  if (!ok) {
+    tries++; say('다시 생각해 봐요.', item[3] ?? r.hint, false);
+    missed.set(r === RULES.high.at(-1) ? item : r, { r, item });
+    const more = rest.get(r).pop();
+    if (!again && more && extra < MORE) { extra++; queue.push({ r, item: more, again: true }); }
+    return;
+  }
+  for (const x of $('pick').children) x.disabled = true;
+  blank.textContent = good; blank.removeAttribute('aria-label');
+  if (!tries) right++;
+  $('score').textContent = `한 번에 맞힌 문제 ${right}개`;
+  say(tries ? '맞아요. 이제 알겠죠?' : '정답이에요!', item[4] ?? r.why, true);
+  $('next').textContent = at + 1 < queue.length ? '다음 문제' : '결과 보기'; $('next').hidden = false; $('next').focus({ preventScroll: true });
+  $('next').scrollIntoView({ block: 'nearest' });
+}
+$('next').onclick = () => { if (++at < queue.length) { show(); $('q').focus({ preventScroll: true }); $('play').scrollIntoView({ block: 'nearest' }); } else finish(); };
+function finish() {
+  $('endTitle').textContent = `${queue.length}문제 가운데 ${right}개를 한 번에 맞혔어요!`;
+  const p = document.createElement('p');
+  if (!missed.size) { p.textContent = '모두 한 번에 맞혔어요. 다른 문제에도 도전해 보세요.'; $('review').replaceChildren(p); }
+  else {
+    p.textContent = '한 번 더 기억해요.';
+    const ul = document.createElement('ul');
+    for (const { r, item } of missed.values()) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = item[4] ? item[1] : r.name; li.append(b, ' ' + (item[4] ?? r.why)); ul.append(li); }
+    $('review').replaceChildren(p, ul);
+  }
+  view('end'); $('endTitle').focus();
+}
+for (const b of document.querySelectorAll('[data-level]')) b.onclick = () => start(b.dataset.level);
+$('again').onclick = () => start(level);
+$('back').onclick = () => view('home');
 </script>
-<h2>AI와 더 연습하려면</h2><p>외부 대화 서비스에 입력한 문장이 전송될 수 있어요. 이름·학교·연락처를 쓰지 말고, 답이 이상하면 선생님과 함께 확인해요.</p><a href="./">AI 선생님 열기</a></main></html>
+</body>
+</html>
